@@ -54,8 +54,8 @@ locals {
     auth = {
       type = "universal-auth"
       config = {
-        client-id     = "/run/secrets/client-id"
-        client-secret = "/run/secrets/client-secret"
+        client-id     = "/run/client-id"
+        client-secret = "/run/client-secret"
       }
     }
     templates = [
