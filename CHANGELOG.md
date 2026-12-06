@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.25.42](https://github.com/batinicaz/oci-apps/compare/v1.25.41...v1.25.42) (2026-12-06)
+
+
+### Bug Fixes
+
+* mount agent secrets under path that exists in image so directory creation in ro directory not required ([#539](https://github.com/batinicaz/oci-apps/issues/539)) ([55e242d](https://github.com/batinicaz/oci-apps/commit/55e242d01004273db61702e9dfdec5faaef63dd0))
+
 ### [1.25.41](https://github.com/batinicaz/oci-apps/compare/v1.25.40...v1.25.41) (2026-12-05)
 
 ### [1.25.40](https://github.com/batinicaz/oci-apps/compare/v1.25.39...v1.25.40) (2026-12-05)
