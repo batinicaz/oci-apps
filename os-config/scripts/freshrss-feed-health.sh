@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DB="/opt/data/freshrss/config/users/zak@dcu.sh/db.sqlite"
-SQLITE_IMAGE="docker.io/alpine/sqlite:3.51.2@sha256:76d06e00e4085857bcdfecf1cdec6c06891108f7f6d10286e4fc9ec2f0086212"
+SQLITE_IMAGE="docker.io/alpine/sqlite:3.53.2@sha256:fed78e130eea4b54383a54d8c81fb00dd6507cafdf880c38fbd1c1a2400f57d5"
 NAMESPACE="rss_feed_health"
 CHUNK_SIZE=50
 USER_AGENT=$(podman exec freshrss php -r 'require "/var/www/FreshRSS/constants.php"; echo FRESHRSS_USERAGENT;')
