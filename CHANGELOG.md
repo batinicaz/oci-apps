@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.25.46](https://github.com/batinicaz/oci-apps/compare/v1.25.45...v1.25.46) (2026-12-07)
+
+
+### Bug Fixes
+
+* let renovate track cache warm script set user agent dynamically ([#543](https://github.com/batinicaz/oci-apps/issues/543)) ([411c11e](https://github.com/batinicaz/oci-apps/commit/411c11e0dce6d1bf490f766d4e9e7ee39eb933a1))
+
 ### [1.25.45](https://github.com/batinicaz/oci-apps/compare/v1.25.44...v1.25.45) (2026-12-07)
 
 ### [1.25.44](https://github.com/batinicaz/oci-apps/compare/v1.25.43...v1.25.44) (2026-12-07)
