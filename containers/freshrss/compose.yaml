@@ -59,7 +59,7 @@ services:
 
   fulltextrss:
     container_name: fulltextrss
-    image: ghcr.io/batinicaz/fulltextrss:latest@sha256:6076e5ff0e41502a1c662394a2d0359eff9be724d522614025d92277b6644280
+    image: ghcr.io/batinicaz/fulltextrss:latest@sha256:1e29ee4faa066ca46bbb38688433131b4b9475852d4d7bf7ab9c231cd9cf9e1c
     restart: unless-stopped
     read_only: true
     cap_drop:
