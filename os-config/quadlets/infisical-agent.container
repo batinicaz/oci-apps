@@ -6,7 +6,7 @@ ConditionPathExists=/run/secrets/infisical-client-id
 ConditionPathExists=/run/secrets/infisical-client-secret
 
 [Container]
-Image=docker.io/infisical/cli:0.45.15@sha256:eff3cc9d73af9a41e4f5cfaa894f4b6140cee9c80d6ffdc877afb36f467e72e4
+Image=docker.io/infisical/cli:0.45.21@sha256:0cab3e8b04f3a123d8e70a40263b83d9b0c2c80cb75ce24149b0927712c1fda4
 Entrypoint=infisical
 Exec=agent --config /etc/infisical/agent-config.yaml
 Volume=/run/secrets/infisical-client-id:/run/client-id:ro,z
