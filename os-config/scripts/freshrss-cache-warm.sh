@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DATA_DIR="/opt/data/freshrss/config/users"
-SQLITE_IMAGE="docker.io/alpine/sqlite:3.53.2@sha256:fed78e130eea4b54383a54d8c81fb00dd6507cafdf880c38fbd1c1a2400f57d5"
+SQLITE_IMAGE="docker.io/alpine/sqlite:3.53.4@sha256:45f075642d636d81f92d03068b4ca74d1b64e912f95189043f1d94e22c46bfd8"
 
 get_feeds() {
     find "$DATA_DIR" -maxdepth 2 -name 'db.sqlite' ! -path '*/_/*' -print0 2>/dev/null | \
