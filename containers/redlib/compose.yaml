@@ -7,7 +7,7 @@ networks:
 services:
   redlib:
     container_name: redlib
-    image: ghcr.io/batinicaz/redlib:latest@sha256:9afed5537b2db4c0fd6debf157ab978a5cd7f39bdf441b5f88e1e199b9ab5a9b
+    image: ghcr.io/batinicaz/redlib:latest@sha256:8d9000db338573b0eb130c570335c5673de459e9784260bfdef3f2aa991fcb01
     restart: unless-stopped
     read_only: true
     userns_mode: auto
