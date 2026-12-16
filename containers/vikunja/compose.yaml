@@ -49,7 +49,7 @@ services:
 
   postgres:
     container_name: vikunja-postgres
-    image: public.ecr.aws/docker/library/postgres:19-alpine@sha256:8d6fe3dda06d1af2e26461eccc8f6156da9e2032484c857650ea643dece980df
+    image: public.ecr.aws/docker/library/postgres:19-alpine@sha256:0a6a3fe9e27c605e85f49b658b856f706475584e952a82c9bed449220966b537
     restart: unless-stopped
     read_only: true
     cap_drop:
@@ -83,7 +83,7 @@ services:
 
   postgres-cleanup:
     container_name: vikunja-postgres-cleanup
-    image: public.ecr.aws/docker/library/postgres:19-alpine@sha256:8d6fe3dda06d1af2e26461eccc8f6156da9e2032484c857650ea643dece980df
+    image: public.ecr.aws/docker/library/postgres:19-alpine@sha256:0a6a3fe9e27c605e85f49b658b856f706475584e952a82c9bed449220966b537
     restart: "no"
     read_only: true
     network_mode: none
