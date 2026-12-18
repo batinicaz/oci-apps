@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.25.78](https://github.com/batinicaz/oci-apps/compare/v1.25.77...v1.25.78) (2026-12-18)
+
 ### [1.25.77](https://github.com/batinicaz/oci-apps/compare/v1.25.76...v1.25.77) (2026-12-18)
 
 ### [1.25.76](https://github.com/batinicaz/oci-apps/compare/v1.25.75...v1.25.76) (2026-12-18)
