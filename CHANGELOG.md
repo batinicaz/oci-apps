@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.25.88](https://github.com/batinicaz/oci-apps/compare/v1.25.87...v1.25.88) (2026-12-21)
+
+
+### Bug Fixes
+
+* cf provider warning ([#586](https://github.com/batinicaz/oci-apps/issues/586)) ([760da70](https://github.com/batinicaz/oci-apps/commit/760da709e0980c83a64a229e4bcc917326c65d89))
+
 ### [1.25.87](https://github.com/batinicaz/oci-apps/compare/v1.25.86...v1.25.87) (2026-12-21)
 
 ### [1.25.86](https://github.com/batinicaz/oci-apps/compare/v1.25.85...v1.25.86) (2026-12-21)
