@@ -4,6 +4,16 @@ http:
     ${name}:
       rule: "Host(`${config.fqdn}`)"
       service: ${name}
+      middlewares:
+        - ${name}-forwarded-host
+%{ endfor ~}
+
+  middlewares:
+%{ for name, config in services ~}
+    ${name}-forwarded-host:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Host: "${config.fqdn}"
 %{ endfor ~}
 
   services:
