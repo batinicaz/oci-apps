@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/batinicaz/oci-apps/compare/v2.0.0...v2.1.0) (2026-12-29)
+
+
+### Features
+
+* take advantage of doco cd features ([#596](https://github.com/batinicaz/oci-apps/issues/596)) ([4d812bd](https://github.com/batinicaz/oci-apps/commit/4d812bddcf53bf00c212486362f9d72874ce900b))
+
 ## [2.0.0](https://github.com/batinicaz/oci-apps/compare/v1.25.95...v2.0.0) (2026-12-29)
 
 
