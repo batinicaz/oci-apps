@@ -48,7 +48,7 @@ services:
       FRESHRSS_INSTALL: |-
         --api-enabled
         --auth-type http_auth
-        --default-user ${USER}
+        --default-user $${USER}
         --disable-update
         --language en
         --title FreshRSS
