@@ -94,5 +94,24 @@ services:
       retries: 3
       start_period: 60s
 
+  # Started by freshrss-cache-warm.service on the server, after a boot and after each backup.
+  cache-warm:
+    container_name: freshrss-cache-warm
+    image: ghcr.io/batinicaz/fulltextrss:latest@sha256:a6fc64e44764f415a99005b0d755247e8773c9dbb09e9e4406d61ebbd624cdbc
+    restart: "no"
+    labels:
+      cd.doco.deployment.autostart: "false"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /opt/data/freshrss/config/users:/users:ro,z
+      - ./cache-warm.sh:/cache-warm.sh:ro,z
+    entrypoint: ["sh", "/cache-warm.sh"]
+    networks:
+      - internal
+
 volumes:
   fulltextrss-cache:
