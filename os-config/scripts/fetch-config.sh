@@ -72,9 +72,9 @@ systemctl daemon-reload
 systemctl enable --now \
   app-backup.timer \
   app-prune.timer \
+  container-health.timer \
   doco-cd-health.timer \
   freshrss-cache-warm.timer \
-  freshrss-feed-health.timer \
-  podcasts-cleanup.timer
+  freshrss-feed-health.timer
 
 echo "Configuration fetch complete"

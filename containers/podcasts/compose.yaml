@@ -25,6 +25,12 @@ services:
     networks:
       - traefik
       - podcasts
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   audiobookshelf:
     container_name: audiobookshelf
@@ -46,6 +52,12 @@ services:
     networks:
       - traefik
       - podcasts
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   get_iplayer:
     container_name: get_iplayer
@@ -76,3 +88,35 @@ services:
       INCLUDERADIO: "true"
     networks:
       - podcasts
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:1935/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  cleanup:
+    container_name: podcasts-cleanup
+    image: ghcr.io/podly-pure-podcasts/podly-pure-podcasts:2.13.0-lite-arm64@sha256:906349544b8b1ea69a48be2ed9d842123306dcaa137305e0fb3c0a1e67b8d3f6
+    restart: "no"
+    labels:
+      cd.doco.job.enabled: "true"
+      # The nightly backup stops doco-cd at 04:00, and a job due while it is stopped is skipped.
+      cd.doco.job.schedule: "0 5 * * *"
+      cd.doco.job.timeout: 10m
+    read_only: true
+    network_mode: none
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /opt/data/podcasts:/podcasts:z
+      - /opt/data/podly/instance:/podly:z
+    entrypoint: [
+      "find", "/podcasts", "/podly", "-type", "f", "-mtime", "+1",
+      "(", "-path", "/podcasts/bbc/*.mp3", "-o", "-path", "/podcasts/bbc/*.mp3.partial", "-o", "-path", "/podly/data/in/*", ")",
+      "-print", "-delete"
+    ]

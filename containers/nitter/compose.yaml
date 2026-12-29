@@ -32,6 +32,12 @@ services:
       - traefik
       - freshrss-feeds
       - internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/about"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   valkey:
     container_name: nitter-valkey
@@ -52,3 +58,9 @@ services:
       - internal
     volumes:
       - /opt/data/nitter/valkey:/data:z
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

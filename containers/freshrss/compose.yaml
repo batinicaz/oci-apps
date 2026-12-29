@@ -48,7 +48,7 @@ services:
       FRESHRSS_INSTALL: |-
         --api-enabled
         --auth-type http_auth
-        --default-user ${USER}
+        --default-user $${USER}
         --disable-update
         --language en
         --title FreshRSS
@@ -56,6 +56,12 @@ services:
       - traefik
       - freshrss-feeds
       - internal
+    healthcheck:
+      test: ["CMD", "/var/www/FreshRSS/cli/health.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   fulltextrss:
     container_name: fulltextrss
@@ -80,6 +86,31 @@ services:
       - ./fulltextrss-theregister.com.txt:/var/www/html/site_config/custom/api.theregister.com.txt:ro,z
     networks:
       - traefik
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/index.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Started by freshrss-cache-warm.service on the server, after a boot and after each backup.
+  cache-warm:
+    container_name: freshrss-cache-warm
+    image: ghcr.io/batinicaz/fulltextrss:latest@sha256:a6fc64e44764f415a99005b0d755247e8773c9dbb09e9e4406d61ebbd624cdbc
+    restart: "no"
+    labels:
+      cd.doco.deployment.autostart: "false"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /opt/data/freshrss/config/users:/users:ro,z
+      - ./cache-warm.sh:/cache-warm.sh:ro,z
+    entrypoint: ["sh", "/cache-warm.sh"]
+    networks:
       - internal
 
 volumes:

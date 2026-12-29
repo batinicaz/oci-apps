@@ -1,8 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-DB="/opt/data/freshrss/config/users/zak@dcu.sh/db.sqlite"
-SQLITE_IMAGE="docker.io/alpine/sqlite:3.53.4@sha256:45f075642d636d81f92d03068b4ca74d1b64e912f95189043f1d94e22c46bfd8"
 NAMESPACE="rss_feed_health"
 CHUNK_SIZE=50
 USER_AGENT=$(podman exec freshrss php -r 'require "/var/www/FreshRSS/constants.php"; echo FRESHRSS_USERAGENT;')
@@ -32,8 +30,11 @@ is_broken() {
     fi
 }
 
-podman run --rm --log-driver none -v "$DB:/db.sqlite:ro,z" "$SQLITE_IMAGE" -separator $'\t' /db.sqlite \
-    "SELECT id, name, url FROM feed WHERE ttl >= 0 ORDER BY id" |
+podman exec freshrss php -r '
+    foreach (glob("/var/www/FreshRSS/data/users/*/db.sqlite") as $file) {
+        $feeds = (new PDO("sqlite:$file"))->query("SELECT id, name, url FROM feed WHERE ttl >= 0 ORDER BY id", PDO::FETCH_NUM);
+        foreach ($feeds as $feed) echo implode("\t", $feed), "\n";
+    }' |
 while IFS=$'\t' read -r id name url; do
     feed="$id $name"
     jq -nc \
