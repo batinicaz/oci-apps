@@ -1,0 +1,7 @@
+[Unit]
+Description=Ping the %i healthcheck
+
+[Service]
+Type=oneshot
+User=apps
+ExecStart=/bin/bash -c 'source /opt/secrets/healthcheck-urls.env && curl -fsS -m 10 --retry 5 -o /dev/null "$$HC_%i_URL"'

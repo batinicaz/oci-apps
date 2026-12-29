@@ -1,0 +1,16 @@
+[Unit]
+Description=First start of doco-cd, which then deploys every stack from main
+After=network-online.target user@2000.service fetch-bootstrap-secrets.service autorestic-restore.service
+Wants=network-online.target autorestic-restore.service
+Requires=user@2000.service
+
+[Service]
+Type=oneshot
+User=apps
+Environment=XDG_RUNTIME_DIR=/run/user/2000
+WorkingDirectory=/opt/repo/oci-apps/containers/doco-cd
+ExecCondition=/bin/bash -c '! podman container exists doco-cd'
+ExecStart=/usr/bin/podman-compose -p bootstrap run --rm app apply-self --bootstrap
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=1800

@@ -2,7 +2,7 @@ networks:
   traefik:
     external: true
   freshrss-feeds:
-    external: true
+    name: freshrss-feeds
   internal:
     name: freshrss_default
 
@@ -68,10 +68,12 @@ services:
       - no-new-privileges:true
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 80
+    env_file:
+      - /opt/secrets/fulltextrss.env
     tmpfs:
       - /tmp:mode=1777
     volumes:
-      - /opt/data/freshrss/fulltextrss-cache:/var/www/html/cache/rss-with-key:z,U
+      - fulltextrss-cache:/var/www/html/cache/rss-with-key
       - /opt/secrets/fulltextrss-config.php:/var/www/html/custom_config.php:ro,z
       - ./fulltextrss-nytimes.com.txt:/var/www/html/site_config/custom/nytimes.com.txt:ro,z
       - ./fulltextrss-theregister.com.txt:/var/www/html/site_config/custom/theregister.com.txt:ro,z
@@ -79,3 +81,6 @@ services:
     networks:
       - traefik
       - internal
+
+volumes:
+  fulltextrss-cache:

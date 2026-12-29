@@ -3,7 +3,6 @@ Description=Autorestic Restore
 After=network-online.target fetch-bootstrap-secrets.service
 Wants=network-online.target
 Requires=fetch-bootstrap-secrets.service
-Before=freshrss.service nitter.service redlib.service vikunja.service
 
 [Container]
 Image=docker.io/cupcakearmy/autorestic:1.8.3@sha256:0a826ea59ca452dadae50e618c0a14800450c920d22da0e35cb23e7a8be36d1f
@@ -16,7 +15,7 @@ Exec=sh -c '\
 Network=host
 Volume=/etc/rclone/rclone.conf:/root/.config/rclone/rclone.conf:ro,Z
 Volume=/root/.config/autorestic/autorestic.yml:/root/.autorestic.yml:ro,Z
-Volume=/opt/data:/opt/data:z
+Volume=/var/mnt/data:/opt/data:z
 Volume=/run/secrets/restic-password:/run/secrets/restic-password:ro,z
 Environment=AUTORESTIC_CONFIG=/root/.autorestic.yml
 Environment=RESTIC_PASSWORD_FILE=/run/secrets/restic-password

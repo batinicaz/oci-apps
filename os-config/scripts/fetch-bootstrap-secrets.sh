@@ -29,13 +29,11 @@ fi
 # Write to memory-backed tmpfs with secure permissions from the start
 umask 077
 mkdir -p /run/secrets
-echo -n "$CLIENT_ID" > /run/secrets/infisical-client-id
-echo -n "$CLIENT_SECRET" > /run/secrets/infisical-client-secret
+echo -n "$CLIENT_ID" > /run/infisical/client-id
+echo -n "$CLIENT_SECRET" > /run/infisical/client-secret
+chown apps:apps /run/infisical/client-id /run/infisical/client-secret
 
 echo "$RESTIC_PASSWORD" > /run/secrets/restic-password
 
-echo "Starting infisical-agent..."
-systemctl start --no-block infisical-agent.service
-
-echo "Starting Traefik..."
-systemctl start --no-block traefik.service
+echo "Starting doco-cd..."
+systemctl start --no-block doco-cd-bootstrap.service

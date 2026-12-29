@@ -1,26 +1,21 @@
 [Unit]
 Description=App Backup Wrapper
-After=network-online.target freshrss.service podcasts.service trek.service vikunja.service
+After=network-online.target user@2000.service
+Wants=healthcheck-start@BACKUP.service
+OnSuccess=healthcheck@BACKUP.service freshrss-cache-warm.service
+OnFailure=healthcheck-fail@BACKUP.service
 
+# This runs as root, so it must never load a file the apps user can write.
 [Service]
 Type=oneshot
-EnvironmentFile=/opt/secrets/healthcheck-urls.env
+Environment=CONTAINER_HOST=unix:///run/user/2000/podman/podman.sock
 
-ExecStartPre=/usr/bin/curl -fsS -m 10 --retry 5 -o /dev/null ${HC_BACKUP_URL}/start
-ExecStartPre=/usr/bin/systemctl stop freshrss.service
-ExecStartPre=/usr/bin/systemctl stop podcasts.service
-ExecStartPre=/usr/bin/systemctl stop trek.service
-ExecStartPre=/usr/bin/systemctl stop vikunja.service
+ExecStartPre=/usr/bin/podman stop --ignore doco-cd
+ExecStartPre=/usr/bin/podman stop --ignore freshrss fulltextrss podly audiobookshelf get_iplayer trek vikunja
+ExecStartPre=/usr/bin/podman exec vikunja-postgres sh /postgres-dump.sh
+ExecStartPre=/usr/bin/podman stop vikunja-postgres
 
 ExecStart=/usr/bin/systemctl start autorestic-backup.service
 
-ExecStartPost=/usr/bin/systemctl start freshrss.service
-ExecStartPost=/usr/bin/systemctl start podcasts.service
-ExecStartPost=/usr/bin/systemctl start trek.service
-ExecStartPost=/usr/bin/systemctl start vikunja.service
-ExecStartPost=/usr/bin/curl -fsS -m 10 --retry 5 -o /dev/null ${HC_BACKUP_URL}
-
-ExecStopPost=/bin/bash -c 'if [ "$$SERVICE_RESULT" != "success" ]; then curl -fsS -m 10 --retry 5 -o /dev/null ${HC_BACKUP_URL}/fail; fi'
-
-[Install]
-WantedBy=multi-user.target
+ExecStopPost=/usr/bin/podman start vikunja-postgres freshrss fulltextrss podly audiobookshelf get_iplayer trek vikunja
+ExecStopPost=/usr/bin/podman start doco-cd

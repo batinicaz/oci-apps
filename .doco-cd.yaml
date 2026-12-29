@@ -1,0 +1,39 @@
+name: traefik
+working_dir: containers/traefik
+---
+name: infisical
+working_dir: containers/infisical
+---
+# The traefik stack creates the network the apps join, and infisical writes their secrets.
+name: freshrss
+working_dir: containers/freshrss
+depends_on: [traefik, infisical]
+timeout: 15m
+---
+# The freshrss stack creates the feeds network these two join.
+name: nitter
+working_dir: containers/nitter
+depends_on: [traefik, infisical, freshrss]
+---
+name: redlib
+working_dir: containers/redlib
+env_files: [/opt/env/hosts.env]
+depends_on: [traefik, infisical, freshrss]
+---
+name: podcasts
+working_dir: containers/podcasts
+depends_on: [traefik, infisical]
+timeout: 15m
+---
+name: trek
+working_dir: containers/trek
+env_files: [/opt/env/hosts.env]
+depends_on: [traefik, infisical]
+---
+name: vikunja
+working_dir: containers/vikunja
+env_files: [/opt/env/hosts.env]
+depends_on: [traefik, infisical]
+---
+name: doco-cd
+working_dir: containers/doco-cd

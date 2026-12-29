@@ -3,7 +3,9 @@ Description=Cleanup podcast pipeline ephemeral data
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c '\
+User=apps
+Environment=XDG_RUNTIME_DIR=/run/user/2000
+ExecStart=/usr/bin/podman unshare bash -c '\
   find /opt/data/podcasts/bbc -name "*.mp3" -mtime +1 -delete 2>/dev/null || true; \
   find /opt/data/podcasts/bbc -name "*.mp3.partial" -mtime +1 -delete 2>/dev/null || true; \
   find /opt/data/podly/instance/data/in -type f -mtime +1 -delete 2>/dev/null || true'

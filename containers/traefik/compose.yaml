@@ -1,0 +1,30 @@
+networks:
+  traefik:
+    name: traefik
+    ipam:
+      config:
+        - subnet: 10.90.0.0/24
+          ip_range: 10.90.0.128/25
+
+services:
+  traefik:
+    container_name: traefik
+    image: docker.io/traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - 80:80
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro,z
+      - /opt/traefik/dynamic:/etc/traefik/dynamic:ro,z
+    networks:
+      traefik:
+        ipv4_address: 10.90.0.10

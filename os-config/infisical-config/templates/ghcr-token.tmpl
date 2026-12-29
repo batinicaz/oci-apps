@@ -1,5 +1,0 @@
-{{- $secrets := dict }}
-{{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/" }}
-{{- $_ := set $secrets .Key .Value }}
-{{- end }}
-{{- get $secrets "GHCR_Token" }}

@@ -1,8 +1,8 @@
 [Unit]
 Description=Warm FreshRSS fulltextrss cache
-After=freshrss.service
 
 [Service]
 Type=oneshot
+Environment=CONTAINER_HOST=unix:///run/user/2000/podman/podman.sock
 ExecStart=/opt/scripts/freshrss-cache-warm.sh
 TimeoutStartSec=600

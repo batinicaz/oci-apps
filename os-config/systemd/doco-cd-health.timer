@@ -1,5 +1,5 @@
 [Unit]
-Description=GitOps sync timer
+Description=Check doco-cd every minute
 
 [Timer]
 OnBootSec=1min

@@ -1,12 +1,19 @@
 variant: fcos
 version: 1.5.0
 
+passwd:
+  users:
+    - name: apps
+      uid: 2000
+      shell: /sbin/nologin
+
 storage:
   filesystems:
     - device: /dev/sdb
       format: xfs
       label: apps-data
-      path: /var/opt/data
+      path: /var/mnt/data
+      mount_options: [nodev, nosuid]
       wipe_filesystem: false
       with_mount_unit: true
   directories:
@@ -24,12 +31,67 @@ storage:
       mode: 0700
     - path: /opt/secrets
       mode: 0700
+  links:
+    - path: /etc/systemd/user/sockets.target.wants/podman.socket
+      target: /usr/lib/systemd/user/podman.socket
+    - path: /etc/systemd/user/default.target.wants/podman-restart.service
+      target: /usr/lib/systemd/user/podman-restart.service
   files:
+    - path: /var/lib/systemd/linger/apps
+      mode: 0644
+
+    - path: /etc/systemd/user/podman-restart.service.d/10-secrets-first.conf
+      mode: 0644
+      contents:
+        inline: |
+          [Unit]
+          ConditionUser=apps
+
+          [Service]
+          ExecStartPre=-/usr/bin/podman start infisical-agent
+          ExecStartPre=-/usr/bin/timeout 60 podman wait --condition=healthy infisical-agent
+          # One container failing to start must not make systemd kill the others.
+          SuccessExitStatus=1 125 126 127
+
+    - path: /etc/subuid
+      mode: 0644
+      overwrite: true
+      contents:
+        inline: |
+          apps:524288:1048576
+
+    - path: /etc/subgid
+      mode: 0644
+      overwrite: true
+      contents:
+        inline: |
+          apps:524288:1048576
+
+    - path: /etc/sysctl.d/80-unprivileged-ports.conf
+      mode: 0644
+      contents:
+        inline: |
+          net.ipv4.ip_unprivileged_port_start = 80
+
+    # Only root may use the instance's OCI identity, so a hostile container cannot reach the backups or the vault.
+    - path: /etc/sysconfig/nftables.conf
+      mode: 0600
+      overwrite: true
+      contents:
+        inline: |
+          table inet instance_metadata {
+            chain output {
+              type filter hook output priority filter;
+              ip daddr 169.254.169.254 tcp dport 80 meta skuid != 0 reject
+            }
+          }
+
     - path: /etc/tmpfiles.d/oci-apps.conf
       mode: 0644
       contents:
         inline: |
           d /run/secrets 0700 root root -
+          d /run/infisical 0755 root root -
 
     - path: /etc/locale.conf
       mode: 0644
@@ -98,11 +160,6 @@ storage:
       contents:
         local: os-config/scripts/fetch-bootstrap-secrets.sh
 
-    - path: /opt/scripts/gitops-sync.sh
-      mode: 0755
-      contents:
-        local: os-config/scripts/gitops-sync.sh
-
     - path: /opt/scripts/freshrss-cache-warm.sh
       mode: 0755
       contents:
@@ -113,47 +170,45 @@ storage:
       contents:
         local: os-config/scripts/freshrss-feed-health.sh
 
-    - path: /opt/env/freshrss.env
-      mode: 0644
-      contents:
-        inline: |
-          FRESHRSS_HOST=${FRESHRSS_HOST}
-          FULLTEXTRSS_HOST=${FULLTEXTRSS_HOST}
-
-    - path: /opt/env/vikunja.env
-      mode: 0644
-      contents:
-        inline: |
-          VIKUNJA_HOST=${VIKUNJA_HOST}
-
-    - path: /opt/env/nitter.env
-      mode: 0644
-      contents:
-        inline: |
-          NITTER_HOST=${NITTER_HOST}
-
-    - path: /opt/env/redlib.env
+    - path: /opt/env/hosts.env
       mode: 0644
       contents:
         inline: |
           REDLIB_HOST=${REDLIB_HOST}
-
-    - path: /opt/env/podly.env
-      mode: 0644
-      contents:
-        inline: |
-          PODLY_HOST=${PODLY_HOST}
-
-    - path: /opt/env/trek.env
-      mode: 0644
-      contents:
-        inline: |
           TREK_HOST=${TREK_HOST}
+          VIKUNJA_HOST=${VIKUNJA_HOST}
 
 systemd:
   units:
     - name: podman.socket
       enabled: false
+
+    - name: nftables.service
+      enabled: true
+
+    - name: user@2000.service
+      dropins:
+        - name: 10-wait-for-secrets-and-data.conf
+          contents: |
+            [Unit]
+            After=fetch-bootstrap-secrets.service autorestic-restore.service var-opt-data.mount
+
+    # Shows each file on the disk as owned by the apps user's matching container user, so nothing on the disk changes owner.
+    - name: var-opt-data.mount
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Application data as seen by the apps user
+        RequiresMountsFor=/var/mnt/data
+
+        [Mount]
+        What=/var/mnt/data
+        Where=/var/opt/data
+        Type=none
+        Options=bind,nodev,nosuid,X-mount.idmap=u:0:2000:1 u:1:524288:65535 g:0:2000:1 g:1:524288:65535
+
+        [Install]
+        WantedBy=local-fs.target
 
     - name: var-opt-secrets.mount
       enabled: true
@@ -165,7 +220,7 @@ systemd:
         What=tmpfs
         Where=/var/opt/secrets
         Type=tmpfs
-        Options=mode=0700,nosuid,nodev,noexec
+        Options=mode=0700,uid=2000,gid=2000,nosuid,nodev,noexec
 
         [Install]
         WantedBy=local-fs.target

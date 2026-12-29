@@ -1,9 +1,8 @@
 [Unit]
-Description=Warm FreshRSS cache
+Description=Warm FreshRSS cache after a boot
 
 [Timer]
-OnCalendar=*:0/15
-Persistent=true
+OnBootSec=5min
 
 [Install]
 WantedBy=timers.target
