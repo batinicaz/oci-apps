@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.0](https://github.com/batinicaz/oci-apps/compare/v1.25.95...v2.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* Co-authored-by: batinica <batinicaz@users.noreply.github.com>
+
+### Features
+
+* move deployment to doco-cd so fewer instance re-builds needed ([#594](https://github.com/batinicaz/oci-apps/issues/594)) ([0c905cd](https://github.com/batinicaz/oci-apps/commit/0c905cd5a8e128ca0de9b96c436124c79d2323ff))
+
 ### [1.25.95](https://github.com/batinicaz/oci-apps/compare/v1.25.94...v1.25.95) (2026-12-28)
 
 ### [1.25.94](https://github.com/batinicaz/oci-apps/compare/v1.25.93...v1.25.94) (2026-12-28)
