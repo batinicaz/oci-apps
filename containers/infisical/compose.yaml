@@ -1,0 +1,23 @@
+services:
+  agent:
+    container_name: infisical-agent
+    image: docker.io/infisical/cli:0.45.21@sha256:0cab3e8b04f3a123d8e70a40263b83d9b0c2c80cb75ce24149b0927712c1fda4
+    restart: unless-stopped
+    read_only: true
+    entrypoint: ["infisical", "agent", "--config", "/etc/infisical/agent-config.yaml"]
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./agent-config.yaml:/etc/infisical/agent-config.yaml:ro,z
+      - ./templates:/etc/infisical/templates:ro,z
+      - /run/infisical/client-id:/run/client-id:ro,z
+      - /run/infisical/client-secret:/run/client-secret:ro,z
+      - /opt/secrets:/opt/secrets:z
+    healthcheck:
+      test: ["CMD", "test", "-s", "/opt/secrets/config.json"]
+      interval: 5s
+      start_period: 60s

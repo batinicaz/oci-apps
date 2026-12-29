@@ -1,0 +1,28 @@
+services:
+  app:
+    image: ghcr.io/kimdre/doco-cd:0.145.1@sha256:33a8660fdc6670fcbdb101020d80b4a852b0ee86febc0ba9bba2ba0dcfd21173
+    container_name: doco-cd
+    environment:
+      TZ: Europe/London
+      HTTP_PORT: 8080
+      DOCKER_CONFIG: /opt/secrets
+      SELF_UPDATE_ENABLED: "true"
+      SOURCE_GC_ENABLED: "true"
+      POLL_CONFIG: |
+        - url: https://github.com/batinicaz/oci-apps.git
+          reference: main
+          interval: 180
+    volumes:
+      # The apps user's own Podman, which has no root on the server.
+      - /run/user/2000/podman/podman.sock:/var/run/docker.sock
+      - data:/data
+      - /opt/env:/opt/env:ro
+      - /opt/secrets:/opt/secrets:ro
+    restart: always
+    mem_limit: 512m
+    cap_drop: [ALL]
+    security_opt: [label=disable, no-new-privileges=true]
+
+volumes:
+  data:
+    name: doco-cd-data

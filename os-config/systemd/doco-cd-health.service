@@ -1,0 +1,9 @@
+[Unit]
+Description=Check that doco-cd deployed main without errors in the last 10 minutes
+OnSuccess=healthcheck@GITOPS.service
+
+[Service]
+Type=oneshot
+User=apps
+Environment=CONTAINER_HOST=unix:///run/user/2000/podman/podman.sock
+ExecStart=/bin/bash -c 'podman logs --since 10m doco-cd 2>&1 | grep -q "job completed successfully"'

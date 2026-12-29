@@ -20,6 +20,8 @@ services:
       - /tmp
     depends_on:
       - valkey
+    env_file:
+      - /opt/secrets/nitter.env
     volumes:
       - /opt/secrets/nitter.conf:/src/nitter.conf:ro,z
       - /opt/secrets/nitter-sessions.jsonl:/src/sessions.jsonl:ro,z

@@ -1,17 +1,19 @@
 # oci-apps
 
-Self-hosted application stack running on Oracle Cloud Infrastructure. Fedora CoreOS instance provisioned via Terraform and Ignition, with Podman containers managed through systemd (Compose for app services, Quadlets for infrastructure). Secrets are delivered at runtime by Infisical Agent, and backups go to OCI Object Storage via Autorestic.
+Self-hosted application stack running on Oracle Cloud Infrastructure. Fedora CoreOS instance provisioned via Terraform and Ignition, running Compose stacks that doco-cd deploys from `main` onto rootless Podman, under an `apps` user with no root on the server. Secrets are delivered at runtime by Infisical Agent, and backups go to OCI Object Storage via Autorestic.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     CF[Cloudflare] --> LB
+    Git[main branch] -.->|stacks| Doco
 
     subgraph OCI[OCI]
         LB[Load Balancer] --> Traefik
 
         subgraph Instance
+            Doco[doco-cd] -.->|deploys| Services
             Traefik --> Services
             Infisical[Infisical Agent] -.->|secrets| Services
             Services -->|data| Autorestic
@@ -28,15 +30,21 @@ flowchart LR
 ```
 oci-apps/
 ├── terraform/          # Infrastructure as Code
-├── os-config/          # Butane/Ignition + Quadlet container units
+├── .doco-cd.yaml       # The stacks doco-cd deploys, and their order
+├── os-config/          # Butane/Ignition + root-only units
 │   ├── butane.yaml
 │   ├── scripts/
 │   ├── systemd/
-│   └── quadlets/       # Traefik, Infisical Agent, Autorestic
-├── containers/         # Podman Compose stacks
+│   └── quadlets/       # Autorestic
+├── containers/         # Compose stacks
+│   ├── doco-cd/
 │   ├── freshrss/
+│   ├── infisical/
 │   ├── nitter/
+│   ├── podcasts/
 │   ├── redlib/
+│   ├── traefik/
+│   ├── trek/
 │   └── vikunja/
 └── .github/workflows/  # CI/CD pipelines
 ```
@@ -52,6 +60,7 @@ oci-apps/
 
 Deployments are triggered automatically:
 - **Feature branches** — pre-commit + `terraform plan` (posts to PR)
+- **Merges to `main`** — doco-cd deploys changes under `containers/` within 3 minutes
 - **Tags (`v*`)** — `terraform apply`
 
 <!-- BEGIN_TF_DOCS -->
@@ -144,7 +153,6 @@ No modules.
 | [oci_core_compute_global_image_capability_schemas.fcos](https://registry.terraform.io/providers/oracle/oci/latest/docs/data-sources/core_compute_global_image_capability_schemas) | data source |
 | [oci_core_compute_global_image_capability_schemas_versions.fcos](https://registry.terraform.io/providers/oracle/oci/latest/docs/data-sources/core_compute_global_image_capability_schemas_versions) | data source |
 | [oci_core_images.fcos_available](https://registry.terraform.io/providers/oracle/oci/latest/docs/data-sources/core_images) | data source |
-| [oci_core_subnet.public](https://registry.terraform.io/providers/oracle/oci/latest/docs/data-sources/core_subnet) | data source |
 | [oci_identity_compartment.terraform](https://registry.terraform.io/providers/oracle/oci/latest/docs/data-sources/identity_compartment) | data source |
 | [oci_objectstorage_namespace.terraform](https://registry.terraform.io/providers/oracle/oci/latest/docs/data-sources/objectstorage_namespace) | data source |
 | [terraform_remote_state.oci_core](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/data-sources/remote_state) | data source |

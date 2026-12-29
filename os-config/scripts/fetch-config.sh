@@ -56,44 +56,25 @@ echo "Fetching configuration from OCI bucket..."
 
 download_with_retries "config/quadlets/" "/etc/containers/systemd"
 download_with_retries "config/systemd/" "/etc/systemd/system"
-download_with_retries "config/infisical-config/" "/root/.config/infisical"
-download_with_retries "config/traefik-config/" "/root/.config/traefik"
+download_with_retries "config/traefik-config/" "/opt/traefik"
 download_with_retries "config/autorestic-config/" "/root/.config/autorestic"
 
 echo "Cloning application repository..."
 mkdir -p "$(dirname "$REPO_DIR")"
 git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" "$REPO_DIR"
-ln -s "$REPO_DIR/containers" /opt/containers
+chown -R apps:apps /opt/traefik
 
 restorecon -R /etc/containers/systemd
 restorecon -R /etc/systemd/system
 
 systemctl daemon-reload
 
-systemctl enable \
-  freshrss.service \
-  vikunja.service \
-  nitter.service \
-  app-backup.timer \
-  app-prune.timer
-
 systemctl enable --now \
-  secret@freshrss.env.path \
-  secret@fulltextrss-config.php.path \
-  secret@ghcr-token.path \
-  secret@vikunja.env.path \
-  secret@vikunja-postgres.env.path \
-  secret@nitter.conf.path \
-  secret@nitter-sessions.jsonl.path \
-  secret@healthcheck-urls.env.path \
-  freshrss.path \
-  vikunja.path \
-  nitter.path \
-  redlib.path \
-  podcasts.path \
-  trek.path \
-  podcasts-cleanup.timer \
+  app-backup.timer \
+  app-prune.timer \
+  doco-cd-health.timer \
+  freshrss-cache-warm.timer \
   freshrss-feed-health.timer \
-  gitops-sync.timer
+  podcasts-cleanup.timer
 
 echo "Configuration fetch complete"

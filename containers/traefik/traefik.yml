@@ -5,8 +5,9 @@ entryPoints:
   web:
     address: ":80"
     forwardedHeaders:
+      # Rootless Podman relays every request, so the load balancer's arrive from Traefik's own address.
       trustedIPs:
-        - "${LB_SUBNET_CIDR}"
+        - 10.90.0.10/32
 
 providers:
   file:

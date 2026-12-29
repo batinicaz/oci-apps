@@ -1,0 +1,92 @@
+infisical:
+  address: https://eu.infisical.com
+
+auth:
+  type: universal-auth
+  config:
+    client-id: /run/client-id
+    client-secret: /run/client-secret
+
+# Values are quoted because doco-cd would otherwise expand a $ or cut a value at a #.
+templates:
+  - destination-path: /opt/secrets/freshrss.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/freshrss" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/vikunja.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/vikunja" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/vikunja-postgres.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/vikunja/postgres" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/redlib.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/redlib" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/podly.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/podly" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/trek.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/trek" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/healthcheck-urls.env
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/healthchecks" }}
+      {{ .Key }}='{{ .Value | replace "'" "\\'" }}'
+      {{- end }}
+
+  - destination-path: /opt/secrets/fulltextrss-config.php
+    config: {polling-interval: 5m}
+    source-path: /etc/infisical/templates/fulltextrss-config.php.tmpl
+
+  - destination-path: /opt/secrets/nitter.conf
+    config: {polling-interval: 5m}
+    source-path: /etc/infisical/templates/nitter-config.conf.tmpl
+
+  - destination-path: /opt/secrets/nitter-sessions.jsonl
+    config: {polling-interval: 5m}
+    source-path: /etc/infisical/templates/nitter-sessions.tmpl
+
+  # These two change with the secret files above, which makes doco-cd recreate the container that mounts them.
+  - destination-path: /opt/secrets/fulltextrss.env
+    config: {polling-interval: 5m}
+    template-content: |
+      SECRETS_HASH={{ listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/fulltextrss" | toJson | sha256sum }}
+
+  - destination-path: /opt/secrets/nitter.env
+    config: {polling-interval: 5m}
+    template-content: |
+      SECRETS_HASH={{ list (listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/nitter") (listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/nitter-sessions") | toJson | sha256sum }}
+
+  # The registry login doco-cd pulls the private images with.
+  - destination-path: /opt/secrets/config.json
+    config: {polling-interval: 5m}
+    template-content: |
+      {{- range listSecrets "74834480-e1bb-4c53-81a1-ae3aaa9bd2de" "prod" "/" }}
+      {{- if eq .Key "GHCR_Token" }}
+      {"auths": {"ghcr.io": {"auth": "{{ printf "batinicaz:%s" .Value | b64enc }}"}}}
+      {{- end }}
+      {{- end }}

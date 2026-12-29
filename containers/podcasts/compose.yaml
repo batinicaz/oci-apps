@@ -2,7 +2,7 @@ networks:
   traefik:
     external: true
   podcasts:
-    external: true
+    name: podcasts
 
 services:
   podly:
