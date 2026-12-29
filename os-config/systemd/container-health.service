@@ -1,0 +1,11 @@
+[Unit]
+Description=Report whether every container is healthy and every scheduled job last succeeded
+After=fetch-bootstrap-secrets.service doco-cd-bootstrap.service
+OnSuccess=healthcheck@CONTAINER_HEALTH.service
+
+[Service]
+Type=oneshot
+User=apps
+Environment=CONTAINER_HOST=unix:///run/user/2000/podman/podman.sock
+# A restarting container fails this briefly, so only the grace time on healthchecks.io decides when to alert.
+ExecStart=/bin/bash -c 'status=$$(podman ps -a --format "{{.Names}}: {{.Status}}") && ! grep -E "starting|unhealthy|Exited .[1-9]" <<< "$$status"'
