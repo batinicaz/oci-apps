@@ -1,9 +1,11 @@
 [Unit]
 Description=Check that doco-cd deployed main without errors in the last 10 minutes
+After=fetch-bootstrap-secrets.service doco-cd-bootstrap.service
 OnSuccess=healthcheck@GITOPS.service
 
 [Service]
 Type=oneshot
 User=apps
 Environment=CONTAINER_HOST=unix:///run/user/2000/podman/podman.sock
-ExecStart=/bin/bash -c 'podman logs --since 10m doco-cd 2>&1 | grep -q "job completed successfully"'
+# The first deployment is logged just after the bootstrap ends, so wait up to 30 seconds for it.
+ExecStart=/usr/bin/timeout 30 /bin/bash -c 'until podman logs --since 10m doco-cd 2>&1 | grep -q "job completed successfully"; do sleep 1; done'
