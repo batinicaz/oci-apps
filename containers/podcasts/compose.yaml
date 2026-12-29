@@ -25,6 +25,12 @@ services:
     networks:
       - traefik
       - podcasts
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   audiobookshelf:
     container_name: audiobookshelf
@@ -46,6 +52,12 @@ services:
     networks:
       - traefik
       - podcasts
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   get_iplayer:
     container_name: get_iplayer
@@ -76,3 +88,9 @@ services:
       INCLUDERADIO: "true"
     networks:
       - podcasts
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:1935/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

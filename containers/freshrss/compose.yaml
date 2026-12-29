@@ -56,6 +56,12 @@ services:
       - traefik
       - freshrss-feeds
       - internal
+    healthcheck:
+      test: ["CMD", "/var/www/FreshRSS/cli/health.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   fulltextrss:
     container_name: fulltextrss
@@ -81,6 +87,12 @@ services:
     networks:
       - traefik
       - internal
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/index.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
 volumes:
   fulltextrss-cache:
