@@ -19,6 +19,3 @@ PodmanArgs=--security-opt=no-new-privileges
 
 [Service]
 Type=oneshot
-
-[Install]
-WantedBy=multi-user.target
