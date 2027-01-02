@@ -1,7 +1,7 @@
 services:
   agent:
     container_name: infisical-agent
-    image: docker.io/infisical/cli:0.46.2@sha256:abd567a92158899301a4482fbbe5dec41658751b12d0cb38c3e03ef1fe06329a
+    image: docker.io/infisical/cli:0.46.3@sha256:8bfdc16154c2d00596af4bd52bd39c7ff527ee62066e8503862af8edff418220
     restart: unless-stopped
     read_only: true
     entrypoint: ["infisical", "agent", "--config", "/etc/infisical/agent-config.yaml"]
